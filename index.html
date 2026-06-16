@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mews Quiz — Pré go-live</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--black:#1a1a1a;--pink:#FF83DA;--orange:#FF5303;--lime:#2D9B5A;--mint:#D1F9D6;--warm:#FFFCF6;--bg:#FFFCF6;--card:rgba(0,0,0,.04);--border:rgba(0,0,0,.09);--txt:#1a1a1a;--muted:#64748b}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex;flex-direction:column}
+#s-intro{align-items:center;justify-content:center;padding:32px 16px;position:relative;overflow:hidden}
+#s-intro::before{content:'';position:absolute;width:500px;height:500px;background:#FF83DA;opacity:.12;border-radius:50%;top:-100px;right:-100px}
+#s-intro::after{content:'';position:absolute;width:300px;height:300px;background:var(--lime);opacity:.05;border-radius:50%;bottom:-80px;left:-60px}
+.intro-box{max-width:560px;width:100%;text-align:center;position:relative;z-index:1}
+.badge{display:inline-block;background:var(--pink);color:var(--black);font-size:.75rem;font-weight:800;padding:5px 14px;border-radius:20px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:20px}
+.intro-box h1{font-size:2.2rem;font-weight:900;line-height:1.15;margin-bottom:12px}
+.intro-box h1 span{color:var(--pink)}
+.intro-box>p{color:rgba(255,255,255,.6);font-size:.95rem;line-height:1.6;margin-bottom:24px}
+.card{background:#fff;border:1px solid rgba(0,0,0,.09);border-radius:16px;padding:24px;margin-bottom:16px;text-align:left}
+.card h3{font-size:.8rem;font-weight:700;color:var(--pink);text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.row1{margin-bottom:12px}
+.flbl{font-size:.75rem;color:rgba(255,255,255,.5);display:block;margin-bottom:5px;font-weight:500}
+.fin{width:100%;background:#f8f9fa;border:1.5px solid rgba(0,0,0,.12);border-radius:8px;padding:10px 12px;font-size:.88rem;color:var(--txt);font-family:inherit;outline:none;transition:border-color .2s}
+.fin:focus{border-color:var(--pink)}
+.fin::placeholder{color:rgba(0,0,0,.3)}
+.roles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.rb{background:#fff;border:1.5px solid rgba(0,0,0,.1);border-radius:10px;padding:14px 10px;cursor:pointer;text-align:center;transition:all .2s}
+.rb:hover{border-color:var(--pink);background:rgba(255,131,218,.08)}
+.rb.on{border-color:var(--pink);background:rgba(255,131,218,.15)}
+.rb .ic{font-size:1.4rem;margin-bottom:5px}
+.rb .lb{font-size:.78rem;font-weight:600;color:var(--txt)}
+.pgtgl{display:flex;align-items:center;gap:10px;background:#fff5f0;border:1px solid rgba(255,83,3,.3);border-radius:10px;padding:12px 16px;cursor:pointer}
+.pgtgl input{accent-color:var(--orange);width:16px;height:16px}
+.pgtgl span{font-size:.85rem;color:var(--txt)}
+.start-btn{width:100%;background:var(--pink);color:var(--black);border:none;padding:16px;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;letter-spacing:.04em;transition:all .2s;text-transform:uppercase;margin-top:16px}
+.start-btn:hover{background:var(--orange);color:var(--warm);transform:translateY(-2px);box-shadow:0 8px 30px rgba(255,83,3,.4)}
+.errmsg{color:var(--orange);font-size:.8rem;margin-top:8px;display:none}
+.extlinks{margin-top:20px;display:flex;gap:16px;justify-content:center}
+.extlinks a{font-size:.78rem;color:var(--muted);text-decoration:none}
+.extlinks a:hover{color:var(--pink)}
+/* QUIZ */
+#s-quiz{flex-direction:column;background:var(--bg)}
+.qhdr{background:#fff;border-bottom:1px solid rgba(0,0,0,.08);padding:14px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:10}
+.pwrap{flex:1;height:6px;background:rgba(255,255,255,.1);border-radius:3px}
+.pbar{height:100%;background:var(--pink);border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.qctr{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.slive{font-size:.9rem;font-weight:700;color:var(--lime);white-space:nowrap}
+.stk{font-size:.75rem;font-weight:700;background:var(--orange);color:var(--warm);padding:2px 8px;border-radius:20px;display:none}
+.qbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px;max-width:660px;margin:0 auto;width:100%}
+.plbl{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--pink);margin-bottom:12px;opacity:.8}
+.qtit{font-size:1.25rem;font-weight:700;line-height:1.4;text-align:center;margin-bottom:8px}
+.hlnk{font-size:.75rem;color:rgba(255,255,255,.3);text-decoration:none;display:block;text-align:center;margin-bottom:28px}
+.hlnk:hover{color:var(--pink)}
+.mhint{font-size:.78rem;color:var(--orange);text-align:center;margin-bottom:12px;margin-top:-16px;display:none}
+.opts{display:flex;flex-direction:column;gap:10px;width:100%;margin-bottom:24px}
+.opt{background:#fff;border:1.5px solid rgba(0,0,0,.1);border-radius:12px;padding:14px 20px;cursor:pointer;font-size:.9rem;line-height:1.4;transition:all .2s;display:flex;align-items:center;gap:12px;color:var(--txt)}
+.opt:hover:not(.locked){border-color:var(--pink);background:rgba(255,131,218,.08);transform:translateX(4px)}
+.oltr{width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0;color:rgba(0,0,0,.4);transition:all .2s}
+.opt.sel .oltr{border-color:var(--pink);color:var(--pink);background:rgba(255,131,218,.15)}
+.opt.sel{border-color:var(--pink);background:rgba(255,131,218,.08)}
+.opt.correct{border-color:var(--lime);background:rgba(209,249,214,.1);animation:pulse .5s ease}
+.opt.correct .oltr{border-color:var(--lime);color:var(--black);background:var(--lime)}
+.opt.wrong{border-color:var(--orange);background:rgba(255,83,3,.1);animation:shake .4s ease}
+.opt.wrong .oltr{border-color:var(--orange);color:var(--orange)}
+.opt.locked{cursor:default}
+.opt.shcor{border-color:var(--lime);background:rgba(209,249,214,.07)}
+.opt.shcor .oltr{border-color:var(--lime);color:var(--lime)}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:.9rem;font-weight:600;display:none;align-items:center;gap:10px}
+.fb.show{display:flex}
+.fb.ok{background:rgba(209,249,214,.12);border:1px solid var(--lime);color:var(--lime)}
+.fb.ko{background:rgba(255,83,3,.1);border:1px solid var(--orange);color:var(--orange)}
+.csec{width:100%;display:none}
+.csec.show{display:block;animation:fup .3s ease}
+@keyframes fup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.clbl{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.clbl span{color:var(--orange)}
+textarea.gta{width:100%;background:#f8f9fa;border:1.5px solid rgba(0,0,0,.1);border-radius:10px;padding:12px;font-size:.87rem;color:var(--txt);font-family:inherit;resize:vertical;min-height:90px;outline:none;transition:border-color .2s;margin-bottom:12px}
+textarea.gta:focus{border-color:var(--pink)}
+textarea.gta.ferr{border-color:var(--orange)}
+.filebtn{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);cursor:pointer;padding:8px 14px;border:1px dashed rgba(0,0,0,.2);border-radius:8px;transition:all .2s;margin-bottom:20px}
+.filebtn:hover{color:var(--pink);border-color:var(--pink)}
+.filebtn input{display:none}
+.fnm{font-size:.78rem;color:var(--pink);margin-left:4px}
+.nxbtn{width:100%;background:var(--warm);color:var(--black);border:none;padding:15px;border-radius:12px;font-size:.95rem;font-weight:800;cursor:pointer;letter-spacing:.04em;transition:all .2s;text-transform:uppercase;display:none}
+.nxbtn.show{display:block;animation:fup .3s .1s both}
+.nxbtn:hover{background:var(--pink);transform:translateY(-2px)}
+/* SCORE */
+#s-score{align-items:center;justify-content:center;padding:32px 16px;text-align:center;position:relative;overflow:hidden;background:var(--bg)}
+canvas.cnf{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.sbox{max-width:560px;width:100%;position:relative;z-index:1}
+.semj{font-size:4rem;margin-bottom:16px;display:block;animation:bnc 1s ease infinite alternate}
+@keyframes bnc{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+.spct{font-size:5rem;font-weight:900;line-height:1;margin-bottom:8px}
+.svrd{font-size:1.3rem;font-weight:700;margin-bottom:6px;color:var(--txt)}
+.ssub{color:var(--muted);font-size:.9rem;margin-bottom:28px}
+.bkbox{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:20px;margin-bottom:20px;text-align:left}
+.bkbox h3{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+.bkrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:.85rem}
+.bkrow:last-child{border-bottom:none}
+.bkdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.bklbl{flex:1;color:var(--txt)}
+.bkbdg{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:10px}
+.bkbdg.ok{background:rgba(209,249,214,.15);color:var(--lime)}
+.bkbdg.ko{background:rgba(255,83,3,.15);color:var(--orange)}
+.rbox{text-align:left;margin-bottom:28px}
+.rbox h3{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+.ritem{border:1px solid rgba(255,83,3,.25);border-radius:10px;padding:14px 16px;margin-bottom:10px;background:#fff5f0}
+.rq{font-size:.75rem;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.rtip{font-size:.87rem;color:var(--txt);line-height:1.5}
+.rlnk{font-size:.76rem;color:var(--pink);text-decoration:none;margin-top:8px;display:inline-block}
+.actrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.abtn{padding:13px 24px;border-radius:10px;font-size:.88rem;font-weight:700;cursor:pointer;border:none;transition:all .2s;text-transform:uppercase;letter-spacing:.04em}
+.abtn.p{background:var(--pink);color:var(--black)}
+.abtn.p:hover{background:var(--orange);color:var(--warm)}
+.abtn.s{background:#f1f5f9;color:var(--txt);border:1px solid rgba(0,0,0,.1)}
+.abtn.s:hover{border-color:var(--pink)}
+</style>
+</head>
+<body>
+
+<div class="screen active" id="s-lang" style="align-items:center;justify-content:center;padding:32px 16px;position:relative;overflow:hidden;background:var(--bg)">
+  <div style="position:absolute;width:500px;height:500px;background:#FF83DA;opacity:.1;border-radius:50%;top:-150px;right:-150px"></div>
+  <div style="position:absolute;width:300px;height:300px;background:var(--lime);opacity:.05;border-radius:50%;bottom:-100px;left:-100px"></div>
+  <div style="max-width:440px;width:100%;text-align:center;position:relative;z-index:1">
+    <div style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;background:var(--pink);border-radius:14px;font-size:1.5rem;font-weight:900;color:var(--black);margin-bottom:20px">M</div>
+    <h1 style="font-size:1.9rem;font-weight:900;margin-bottom:8px">Mews<br><span style="color:var(--pink)">Pre go-live quiz</span></h1>
+    <p style="color:rgba(0,0,0,.5);font-size:.9rem;line-height:1.6;margin-bottom:36px">Choose your language / Choisissez votre langue</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div onclick="pickLang('fr')" style="background:#fff;border:2px solid rgba(0,0,0,.1);border-radius:14px;padding:24px 16px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:10px" onmouseover="this.style.borderColor='#FF83DA'" onmouseout="this.style.borderColor='rgba(0,0,0,.1)'">
+        <span style="font-size:2.5rem">&#x1F1EB;&#x1F1F7;</span>
+        <span style="font-size:1rem;font-weight:700;color:#1a1a1a">Fran&#xe7;ais</span>
+        <span style="font-size:.75rem;color:rgba(0,0,0,.4)">Version fran&#xe7;aise</span>
+      </div>
+      <div onclick="pickLang('en')" style="background:#fff;border:2px solid rgba(0,0,0,.1);border-radius:14px;padding:24px 16px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:10px" onmouseover="this.style.borderColor='#FF83DA'" onmouseout="this.style.borderColor='rgba(0,0,0,.1)'">
+        <span style="font-size:2.5rem">&#x1F1EC;&#x1F1E7;</span>
+        <span style="font-size:1rem;font-weight:700;color:#1a1a1a">English</span>
+        <span style="font-size:.75rem;color:rgba(0,0,0,.4)">English version</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="screen" id="s-intro">
+<div class="intro-box">
+  <div class="badge">🎮 Mews Quiz</div>
+  <h1><span id="h1-title">Test pré-go-live</span><br><span id="h1-span" style="color:var(--pink)">Êtes-vous prêt ?</span></h1>
+  <p id="intro-sub">Répondez aux questions, développez en commentaire et envoyez votre score à votre Onboarding Manager.</p>
+
+  <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,131,218,.12);border:1px solid rgba(255,131,218,.3);border-radius:20px;padding:6px 14px;font-size:.8rem;color:#FF83DA;font-weight:600;margin-bottom:24px"><span id="time-badge">⏱ Environ 20–30 minutes</span></div>
+  
+  <div id="intro-info-fr">
+  <div style="background:linear-gradient(135deg,#000 0%,#1a1a1a 100%);border-radius:16px;padding:28px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden">
+    <div style="position:absolute;right:-20px;top:-20px;width:120px;height:120px;background:#FF83DA;opacity:.12;border-radius:50%"></div>
+    <div style="display:inline-block;background:#FF83DA;color:#000;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:20px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px">Pré go-live Mews</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:.85rem">
+      <div><div style="color:#FF83DA;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">🎯 Objectif</div><div style="color:rgba(255,255,255,.75);line-height:1.5">Vérifier que les opérations essentielles sont maîtrisées avant le go-live.</div></div>
+      <div><div style="color:#FF83DA;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">✅ Ce qu'on attend</div><div style="color:rgba(255,255,255,.75);line-height:1.5">Min. 80% de bonnes réponses · Commentaires détaillés · Captures si possible</div></div>
+      <div><div style="color:#FF83DA;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">👥 Qui est concerné</div><div style="color:rgba(255,255,255,.75);line-height:1.5">Direction, propriétaire, chef de réception, responsable opérations</div></div>
+      <div><div style="color:#FF83DA;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">⏱ Durée estimée</div><div style="color:rgba(255,255,255,.75);line-height:1.5">20–30 minutes · La sauvegarde automatique vous permet de faire une pause</div></div>
+    </div>
+  </div>
+</div>
+  <div id="intro-info-en" style="display:none">
+  <div style="background:linear-gradient(135deg,#000 0%,#1a1a1a 100%);border-radius:16px;padding:28px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden">
+    <div style="position:absolute;right:-20px;top:-20px;width:120px;height:120px;background:#FF83DA;opacity:.12;border-radius:50%"></div>
+    <div style="display:inline-block;background:#FF83DA;color:#000;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:20px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px">Mews Pre go-live</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:.85rem">
+      <div><div style="color:#FF83DA;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">🎯 Objective</div><div style="color:rgba(255,255,255,.75);line-height:1.5">To verify that key operations are mastered before go-live.</div></div>
+      <div><div style="color:#FF83DA;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">✅ What we expect</div><div style="color:rgba(255,255,255,.75);line-height:1.5">Min. 80% correct · Detailed comments · Screenshots where possible</div></div>
+      <div><div style="color:#FF83DA;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">👥 Who it's for</div><div style="color:rgba(255,255,255,.75);line-height:1.5">Management, owner, head of reception, operations manager</div></div>
+      <div><div style="color:#FF83DA;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">⏱ Estimated time</div><div style="color:rgba(255,255,255,.75);line-height:1.5">20–30 minutes · Auto-save lets you pause and resume anytime</div></div>
+    </div>
+  </div>
+</div>
+<div class="card">
+    <h3 id="lbl-info">👤 Vos informations</h3>
+    <div class="row2">
+      <div><label class="flbl" id="lbl-name">Prénom & Nom ✱</label><input class="fin" id="gName" type="text" required placeholder="Marie Dupont"></div>
+      <div><label class="flbl" id="lbl-email">Email ✱</label><input class="fin" id="gEmail" type="email" required placeholder="marie@hotel.com"></div>
+    </div>
+    <div class="row1"><label class="flbl" id="lbl-hotel">Établissement ✱</label><input class="fin" id="gHotel" type="text" required placeholder="Hôtel Le Grand Paris"></div>
+    <div class="row1"><label class="flbl" id="lbl-om">Email Onboarding Manager Mews ✱</label><input class="fin" id="gOM" type="email" required placeholder="prenom.nom@mews.com"></div>
+  </div>
+
+  <div class="card">
+    <h3 id="roleTitle">🎯 Votre rôle</h3>
+    <div class="roles">
+      <div class="rb" onclick="setRole('mgmt',this)"><div class="ic">🏨</div><div class="lb" id="rb-mgmt">Direction</div></div>
+      <div class="rb" onclick="setRole('reception',this)"><div class="ic">🛎️</div><div class="lb" id="rb-rec">Réception</div></div>
+      <div class="rb" onclick="setRole('both',this)"><div class="ic">⚡</div><div class="lb" id="rb-both">Les deux</div></div>
+    </div>
+    <div class="pgtgl" onclick="togglePG()">
+      <input type="checkbox" id="pgCheck">
+      <span id="pg-lbl">Inclure le mini-test post go-live (Partie 3)</span>
+    </div>
+  </div>
+
+  <div class="errmsg" id="errMsg">⚠️ Remplissez tous les champs et choisissez votre rôle.</div>
+  <div id="resumeBanner" style="display:none;background:rgba(255,131,218,.08);border:1px solid rgba(255,131,218,.3);border-radius:12px;padding:16px;margin-top:12px;text-align:left">
+    <div style="font-size:.85rem;font-weight:700;color:var(--pink);margin-bottom:6px">💾 Session en cours détectée</div>
+    <div style="font-size:.82rem;color:rgba(255,255,255,.6);margin-bottom:12px" id="resumeInfo"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button onclick="resumeGame()" style="background:var(--pink);color:var(--black);border:none;padding:9px 18px;border-radius:8px;font-size:.85rem;font-weight:700;cursor:pointer">↩ Reprendre</button>
+      <button onclick="clearSave()" style="background:rgba(255,255,255,.07);color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.15);padding:9px 18px;border-radius:8px;font-size:.85rem;cursor:pointer">✕ Recommencer</button>
+    </div>
+  </div>
+  <button class="start-btn" onclick="startGame()" id="start-btn">Commencer le quiz →</button>
+  <div class="extlinks">
+    <a href="https://help.mews.com" target="_blank" id="ext-help">📖 Centre d'assistance Mews</a>
+    <a href="https://university.mews.com" target="_blank" id="ext-univ">🎓 Mews University</a>
+  </div>
+</div>
+</div>
+
+<div class="screen" id="s-quiz">
+  <div class="qhdr">
+    <div class="pwrap"><div class="pbar" id="pbar" style="width:0%"></div></div>
+    <div class="qctr" id="qctr">1/?</div>
+    <div class="slive" id="slive">⭐ 0</div>
+    <div class="stk" id="stk"></div>
+    <button onclick="pauseGame()" style="background:#fff;color:#FF5303;border:1.5px solid #FF5303;padding:8px 16px;border-radius:8px;font-size:.8rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .2s" onmouseover="this.style.background='#FF5303';this.style.color='#fff'" onmouseout="this.style.background='#fff';this.style.color='#FF5303'">⏸ Pause</button>
+  </div>
+  <div class="qbody">
+    <div class="plbl" id="plbl"></div>
+    <div class="qtit" id="qtit"></div>
+    <a class="hlnk" href="https://help.mews.com" target="_blank">📖 Centre d'assistance Mews ↗</a>
+    <div class="mhint" id="mhint"></div>
+    <div class="opts" id="optsCont"></div>
+    <div class="fb" id="fb"></div>
+    <div class="csec" id="csec">
+      <div class="clbl" id="clbl">💬 Développez votre réponse <span>✱ obligatoire</span></div>
+      <textarea class="gta" id="cta"></textarea>
+      <label class="filebtn">
+        <input type="file" id="fi" accept="image/*,.pdf" onchange="showFile(this)">
+        📎 Ajouter une capture
+        <span class="fnm" id="fnm"></span>
+      </label>
+    </div>
+    <button class="nxbtn" id="nxbtn" onclick="onNext()">Question suivante →</button>
+    <button id="prevBtn" onclick="onPrev()" style="display:none;margin-top:10px;background:#f1f5f9;border:1.5px solid rgba(0,0,0,.12);border-radius:10px;color:var(--muted);font-size:.82rem;font-weight:600;cursor:pointer;padding:10px 20px;width:100%;transition:all .2s" onmouseover="this.style.borderColor='#FF83DA';this.style.color='#FF83DA'" onmouseout="this.style.borderColor='rgba(0,0,0,.12)';this.style.color='var(--muted)'">← Question précédente</button>
+  </div>
+</div>
+
+<div class="screen" id="s-score">
+  <canvas class="cnf" id="cnf"></canvas>
+  <div class="sbox">
+    <span class="semj" id="semj">🏆</span>
+    <div class="spct" id="spct">0%</div>
+    <div class="svrd" id="svrd"></div>
+    <div class="ssub" id="ssub"></div>
+    <div class="bkbox"><h3 id="bk-title">Détail des réponses</h3><div id="bklist"></div></div>
+    <div class="rbox" id="rbox" style="display:none"><h3 id="retro-title">🎯 Points à retravailler</h3><div id="rlist"></div></div>
+    <div class="actrow">
+      <button class="abtn p" id="btn-send" onclick="sendEmail()">📧 Envoyer à mon OM</button>
+      <button class="abtn p" id="btn-dl" onclick="dlSum()">⬇ Télécharger</button>
+      <button class="abtn s" id="btn-restart" onclick="location.reload()">↩ Recommencer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function applyStrings(){
+  const isFR=lang==='fr';
+  const set=(id,txt)=>{const e=document.getElementById(id);if(e)e.textContent=txt;};
+  const ph=(id,txt)=>{const e=document.getElementById(id);if(e)e.placeholder=txt;};
+  set('h1-title',isFR?'Test pré-go-live':'Pre go-live test');
+  set('h1-span',isFR?'Êtes-vous prêt ?':'Are you ready?');
+  set('intro-sub',isFR?'Répondez aux questions, développez en commentaire et envoyez votre score à votre Onboarding Manager.':'Answer the questions, add detail in the comments, and send your score to your Onboarding Manager.');
+  set('time-badge',isFR?'⏱ Environ 20–30 minutes':'⏱ Approx. 20–30 minutes');
+  set('lbl-info',isFR?'👤 Vos informations':'👤 Your details');
+  set('lbl-name',isFR?'Prénom & Nom ✱':'First & Last Name ✱');
+  set('lbl-email','Email ✱');
+  set('lbl-hotel',isFR?'Établissement ✱':'Property name ✱');
+  set('lbl-om',isFR?'Email Onboarding Manager Mews ✱':'Mews Onboarding Manager email ✱');
+  set('roleTitle',isFR?'🎯 Votre rôle':'🎯 Your role');
+  set('rb-mgmt',isFR?'Direction':'Management');
+  set('rb-rec',isFR?'Réception':'Front Desk');
+  set('rb-both',isFR?'Les deux':'Both');
+  set('pg-lbl',isFR?'Inclure le mini-test post go-live (Partie 3)':'Include the post go-live mini-test (Part 3)');
+  set('start-btn',isFR?'Commencer le quiz →':'Start the quiz →');
+  set('ext-help',isFR?"📖 Centre d'assistance Mews":"📖 Mews Help Centre");
+  set('ext-univ','🎓 Mews University');
+  const em=document.getElementById('errMsg');
+  if(em)em.textContent=isFR?'⚠️ Remplissez tous les champs et choisissez votre rôle.':'⚠️ Please fill in all fields and select your role.';
+  ph('gName',isFR?'Marie Dupont':'Marie Dupont');
+  ph('gEmail',isFR?'marie@hotel.com':'marie@hotel.com');
+  ph('gHotel',isFR?'Hôtel Le Grand Paris':'The Grand Hotel');
+  ph('gOM',isFR?'prenom.nom@mews.com':'firstname.lastname@mews.com');
+  // Score page buttons (updated when score is shown)
+  const bs=document.getElementById('btn-send');if(bs)bs.textContent=T_.sendEmail;
+  const bd=document.getElementById('btn-dl');if(bd)bd.textContent=T_.download;
+  const br=document.getElementById('btn-restart');if(br)br.textContent=T_.restart;
+  const rt=document.getElementById('retro-title');if(rt)rt.textContent=T_.retroTitle;
+  const bkt=document.getElementById('bk-title');if(bkt)bkt.textContent=T_.bkTitle;
+  const pvb=document.getElementById('prevBtn');
+  if(pvb&&pvb.style.display!=='none')pvb.textContent=lang==='en'?'← Previous question':'← Question précédente';
+  // Resume banner
+  const rb=document.getElementById('resumeBanner');
+  if(rb&&rb.style.display!=='none'){
+    const divs=rb.querySelectorAll('div');
+    if(divs[0])divs[0].textContent=isFR?'💾 Session en cours détectée':'💾 In-progress session found';
+    if(divs[1])divs[1].textContent=isFR?
+      'Progression sauvegardée — cliquez sur Reprendre pour continuer.':
+      'Saved progress found — click Resume to continue.';
+    const btns=rb.querySelectorAll('button');
+    if(btns[0])btns[0].textContent=isFR?'↩ Reprendre':'↩ Resume';
+    if(btns[1])btns[1].textContent=isFR?'✕ Recommencer':'✕ Start over';
+  }
+  document.querySelector('html').lang=lang;
+}
+
+function pickLang(l){
+  lang=l;
+  QS=l==='fr'?QS_FR:QS_EN;
+  RETROS=l==='fr'?RETROS_FR:RETROS_EN;
+  T_=l==='fr'?T_FR:T_EN;
+  document.querySelector('html').lang=l;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  applyStrings();
+  document.getElementById('s-intro').classList.add('active');
+  document.getElementById('intro-info-fr').style.display=l==='fr'?'block':'none';
+  document.getElementById('intro-info-en').style.display=l==='en'?'block':'none';
+}
+
+const QS_FR=[
+  {id:'q1',role:'mgmt',part:'Partie 1 – Direction',label:'Q1 – Fenêtre modifiable comptable',
+   title:'Vous devez corriger une donnée comptable sur une date passée. À quoi sert la fenêtre modifiable comptable dans Mews ?',
+   opts:['Elle définit jusqu\'à quelle date passée les données comptables peuvent encore être modifiées','Elle bloque automatiquement les réservations non garanties après un certain délai','Elle fixe la durée maximale de séjour autorisée','Elle définit les horaires d\'ouverture visibles en ligne'],
+   correct:0,req:true,ph:'Décrivez les étapes pour la modifier (ex : passer de 7 à 14 jours) et donnez un exemple d\'impact si mal configurée...'},
+  {id:'q2',role:'mgmt',part:'Partie 1 – Direction',label:'Q2 – Modifier un tarif pour aujourd\'hui uniquement',
+   title:'Vous souhaitez modifier le prix d\'un tarif pour aujourd\'hui seulement, sans impacter les autres dates. Que faites-vous ?',
+   opts:['Je modifie le prix sur la date concernée, sans changer toute la structure tarifaire','Je modifie le tarif de base dans les paramètres','Je crée un nouveau tarif uniquement pour cette journée','Je passe par le channel manager'],
+   correct:0,req:true,ph:'Étapes précises + comment vérifier que la modification est bien appliquée...'},
+  {id:'q3',role:'mgmt',part:'Partie 1 – Direction',label:'Q3 – Catégories comptables et TVA',
+   title:'Où trouvez-vous la catégorie comptable et le taux de TVA d\'un produit dans Mews ?',
+   opts:['Dans les paramètres du produit','Dans le rapport comptable','Dans le profil de réservation','Dans la configuration générale de l\'établissement'],
+   correct:0,req:true,ph:'Chemin exact + comment corriger + pourquoi critique avant le go-live...'},
+  {id:'q4',role:'mgmt',part:'Partie 1 – Direction',label:'Q4 – Règle produit',
+   title:'Dans quel cas utilisez-vous une règle produit dans Mews ?',
+   opts:['Pour créer un package','Pour définir un prix minimum sur les OTAs','Pour bloquer des chambres en cas de surbooking','Pour générer une alerte à chaque nouvelle réservation'],
+   correct:0,req:true,ph:'Création pas à pas, vérification sur réservation test, suppression...'},
+  {id:'q5',role:'mgmt',part:'Partie 1 – Direction',label:'Q5 – Restrictions',
+   title:'À quoi sert une restriction dans Mews ?',
+   opts:['À contrôler les conditions de vente, par exemple un séjour minimum ou une fermeture à l\'arrivée / au départ','À bloquer un utilisateur après plusieurs tentatives de connexion échouées','À plafonner le nombre de réservations par jour','À empêcher toute modification après le check-in'],
+   correct:0,req:true,ph:'Étapes création (type, dates, tarifs), vérification de l\'effet, suppression...'},
+  {id:'q6',role:'mgmt',part:'Partie 1 – Direction',label:'Q6 – Paiement externe',
+   title:'Comment créez-vous un nouveau type de paiement externe dans Mews ?',
+   opts:['Je le configure dans les paramètres comptables de l\'établissement','Je le saisis manuellement dans la comptabilité admin','Je crée une écriture de régularisation dans le rapport comptable','Je l\'ajoute depuis l\'historique des paiements du client'],
+   correct:0,req:true,ph:'Étapes de configuration + cas d\'usage (espèces, virement, chèque)...'},
+  {id:'q7',role:'mgmt',part:'Partie 1 – Direction',label:'Q7 – Marketplace',
+   title:'Comment ajoutez-vous une intégration dans la Marketplace Mews ?',
+   opts:['Je recherche l\'intégration dans la Marketplace puis je clique sur Explorer','Je contacte le support Mews pour l\'activer','Je l\'ajoute via les paramètres API de l\'hôtel','Je la configure dans les extensions de services'],
+   correct:0,req:true,ph:'Étapes d\'activation + vérifications après activation...'},
+  {id:'q8',role:'mgmt',part:'Partie 1 – Direction',label:'Q8 – Mapping tarif / espace',
+   title:'Comment mappez-vous un tarif à une catégorie d\'espace dans Mews ?',
+   opts:['Je fais le mapping depuis Mes intégrations dans la Marketplace','Je l\'assigne directement dans les paramètres de la chambre','Je le configure depuis l\'interface du channel manager','Je glisse le tarif sur les chambres depuis le planning'],
+   correct:0,req:true,ph:'Étapes complètes + exemple de problème en cas de mauvais mapping...'},
+  {id:'q9',role:'reception',part:'Partie 2 – Réception',label:'Q9 – Facture client',
+   title:'Où créez-vous et gérez-vous la facture d\'un client en séjour dans Mews ?',
+   opts:['Depuis la réservation ou le profil du client','Depuis le module Rapports','Manuellement dans l\'admin','Depuis le tableau de bord'],
+   correct:0,req:true,ph:'Ajouter un produit, supprimer une erreur, paiement, clôture, factures séparées...'},
+  {id:'q10',role:'reception',part:'Partie 2 – Réception',label:'Q10 – Facturation entreprise',
+   title:'Comment facturez-vous une entreprise dans Mews ? (2 bonnes réponses)',
+   opts:['En déplaçant les produits vers une autre facture','En envoyant une facture globale par email directement depuis Mews','En modifiant le tarif corporate pour inclure automatiquement toutes les charges','En créant une automatisation de facturation'],
+   correct:[0,3],multi:true,req:true,ph:'Où vérifier l\'entreprise liée, transfert des charges, clôture, vérification solde...'},
+  {id:'q11',role:'reception',part:'Partie 2 – Réception',label:'Q11 – Rapport des réservations',
+   title:'Comment accédez-vous au rapport des réservations dans Mews et où appliquez-vous vos filtres principaux ?',
+   opts:['J\'ouvre le rapport dédié aux réservations, puis j\'utilise les filtres disponibles dans ce rapport','Je consulte uniquement les statistiques du tableau de bord','Je filtre directement depuis le planning','Je passe par les journaux dans l\'admin'],
+   correct:0,req:true,ph:'Chemin d\'accès + filtres utilisés + brief équipe + identifier les no-shows...'},
+  {id:'q12',role:'reception',part:'Partie 2 – Réception',label:'Q12 – Rapport clients en séjour',
+   title:'Comment accédez-vous au rapport des clients en séjour et où trouvez-vous les informations utiles pour l\'opérationnel ?',
+   opts:['J\'ouvre le rapport des clients en séjour, qui centralise les informations utiles sur les clients présents','Je consulte uniquement les chambres occupées depuis le planning','Je regarde le tableau de bord','Je filtre les réservations par statut En cours'],
+   correct:0,req:true,ph:'Chemin + infos clés + exemple anticipation demande + gestion opérationnelle...'},
+  {id:'q13',role:'reception',part:'Partie 2 – Réception',label:'Q13 – Fidélité (BWH ONLY)',
+   title:'Comment vérifiez-vous le statut fidélité d\'un client dans Mews ?',
+   opts:['Je vérifie le statut fidélité sur le profil du client, puis dans les rapports concernés','Je consulte les paramètres du programme fidélité dans l\'admin','Je vérifie via l\'intégration BWH dans la Marketplace','Je contrôle dans le rapport comptable'],
+   correct:0,req:true,ph:'Profil client + infos fidélité + repérage dans le rapport + adaptation accueil...'},
+  {id:'qa',role:'postgolive',part:'Partie 3 – Post go-live',label:'A – Concordance des rapports',
+   title:'Comment comparez-vous le rapport comptable et le rapport manager dans Mews ?',
+   opts:['Je compare les deux rapports sur la même période afin d\'identifier les écarts','J\'exporte les deux rapports vers Excel et je les envoie à la comptabilité','Je me base uniquement sur le rapport manager','Je contacte directement le support Mews au moindre écart'],
+   correct:0,req:true,ph:'2 points de contrôle précis + que faire en cas d\'écart...'},
+  {id:'qb1',role:'postgolive',part:'Partie 3 – Post go-live',label:'B1 – Décision opérationnelle',
+   title:'Quel type de décision opérationnelle pouvez-vous prendre grâce au rapport des réservations après le go-live ?',
+   opts:['Adapter l\'opérationnel, par exemple renforcer l\'équipe, fermer un tarif ou suivre les no-shows','Déclencher des mises à jour du logiciel','Envoyer les confirmations en attente','Lancer les exports comptables'],
+   correct:0,req:true,ph:'Exemple réel depuis votre go-live : signal dans le rapport → décision prise...'},
+  {id:'qb2',role:'postgolive',part:'Partie 3 – Post go-live',label:'B2 – Brief shift',
+   title:'Comment utilisez-vous le rapport des clients en séjour lors d\'un brief de shift ?',
+   opts:['Je l\'utilise pour préparer le brief et anticiper les besoins clients','Je l\'utilise pour imprimer la liste des chambres à nettoyer','Je l\'utilise pour générer les pré-factures de départ','Je le compare avec le rapport manager de la veille'],
+   correct:0,req:true,ph:'Routine brief matin + brief soir...'},
+  {id:'qb3',role:'postgolive',part:'Partie 3 – Post go-live',label:'B3 – Vérification fidélité',
+   title:'Quelle est la bonne procédure pour vérifier le statut fidélité d\'un client et confirmer que ses avantages sont bien appliqués ?',
+   opts:['Je vérifie le profil client puis le rapport des clients en séjour pour confirmer que les avantages sont bien appliqués','J\'appelle BWH à chaque arrivée pour confirmer le statut','J\'envoie un email au client pour confirmer son numéro de membre','Je vérifie dans le rapport comptable que les avantages ont bien été facturés'],
+   correct:0,req:true,ph:'Profil client + rapport en séjour + vérification des avantages appliqués...'}
+];
+
+
+const QS_EN=[
+  {id:'q1',role:'mgmt',part:'Part 1 – Management',label:'Q1 – Editable accounting window',
+   title:'You need to correct accounting data from a past date. What is the editable history window used for in Mews?',
+   opts:['It defines how far back accounting data can still be modified','It blocks unguaranteed reservations automatically after a set delay','It sets the maximum allowed length of stay','It defines opening hours shown online'],
+   correct:0,req:true,ph:'Describe the steps to change it (e.g. from 7 to 14 days) and give an example of the impact if misconfigured...'},
+  {id:'q2',role:'mgmt',part:'Part 1 – Management',label:'Q2 – Update a rate for today only',
+   title:'You want to change a rate price for today only, without affecting other dates. What should you do?',
+   opts:['Update the price directly on that specific date, without changing the whole rate structure','Modify the base rate in settings','Create a new rate just for that day','Push the change through the channel manager'],
+   correct:0,req:true,ph:'Step-by-step process + how do you verify the change was applied correctly...'},
+  {id:'q3',role:'mgmt',part:'Part 1 – Management',label:'Q3 – Accounting category and VAT',
+   title:'Where do you find a product\'s accounting category and VAT rate in Mews?',
+   opts:['In the product settings','In the accounting report','In the reservation profile','In the general property settings'],
+   correct:0,req:true,ph:'Exact path + how to correct if wrong + why this is critical before go-live...'},
+  {id:'q4',role:'mgmt',part:'Part 1 – Management',label:'Q4 – Product rule',
+   title:'When would you use a product rule in Mews?',
+   opts:['To create a package by automatically adding a product, for example breakfast included','To set a minimum price on OTAs','To block rooms in case of overbooking','To generate a front desk alert for each new booking'],
+   correct:0,req:true,ph:'Step-by-step creation, testing on a sample booking, deletion without affecting other rules...'},
+  {id:'q5',role:'mgmt',part:'Part 1 – Management',label:'Q5 – Restrictions',
+   title:'What is a restriction used for in Mews?',
+   opts:['To control selling conditions, such as minimum stay or closed to arrival / departure','To block a user account after failed login attempts','To cap the number of reservations per day','To prevent any changes after check-in'],
+   correct:0,req:true,ph:'Creation steps (type, dates, rates affected), how to check the impact, how to delete...'},
+  {id:'q6',role:'mgmt',part:'Part 1 – Management',label:'Q6 – External payment',
+   title:'How do you create a new external payment type in Mews?',
+   opts:['I configure it in the property accounting settings','I enter it manually in the admin accounting module','I create an adjustment entry in the accounting report','I add it from the guest payment history'],
+   correct:0,req:true,ph:'Configuration steps + use cases (cash, bank transfer, cheque)...'},
+  {id:'q7',role:'mgmt',part:'Part 1 – Management',label:'Q7 – Marketplace',
+   title:'How do you add an integration in the Mews Marketplace?',
+   opts:['I search for the integration in the Marketplace and click Explore','I contact Mews Support to activate it','I add it through the hotel API settings','I configure it in service extensions'],
+   correct:0,req:true,ph:'Activation steps + checks to perform after activation...'},
+  {id:'q8',role:'mgmt',part:'Part 1 – Management',label:'Q8 – Rate / space type mapping',
+   title:'How do you map a rate to a space type in Mews?',
+   opts:['I do the mapping from My integrations in the Marketplace','I assign it directly in the room settings','I configure it from the channel manager interface','I drag the rate onto rooms from the timeline'],
+   correct:0,req:true,ph:'Full steps + example of a problem caused by incorrect mapping...'},
+  {id:'q9',role:'reception',part:'Part 2 – Front Desk',label:'Q9 – Guest bill',
+   title:'Where do you create and manage a guest bill in Mews?',
+   opts:['From the reservation or guest profile','Through the Reports module','Manually in admin','From the dashboard'],
+   correct:0,req:true,ph:'Add a product, remove an error, add a payment, close the bill. How do you handle split bills?'},
+  {id:'q10',role:'reception',part:'Part 2 – Front Desk',label:'Q10 – Company billing',
+   title:'How do you bill a company in Mews? (2 correct answers)',
+   opts:['By moving products to another bill','By sending a global invoice by email directly from Mews','By modifying the corporate rate to include all charges automatically','By creating a billing automation'],
+   correct:[0,3],multi:true,req:true,ph:'Where to check the linked company, how to transfer charges, close the bill, verify balance is zero...'},
+  {id:'q11',role:'reception',part:'Part 2 – Front Desk',label:'Q11 – Reservation report',
+   title:'How do you access the reservation report in Mews?',
+   opts:['I open the dedicated reservation report and use the filters available there','I only check the dashboard statistics','I filter bookings directly from the timeline','I go through the logs in admin'],
+   correct:0,req:true,ph:'Access path + key filters used + team briefing + how to spot no-shows...'},
+  {id:'q12',role:'reception',part:'Part 2 – Front Desk',label:'Q12 – In-house guest report',
+   title:'How do you access the in-house guest report and where do you find the operational information you need?',
+   opts:['I open the in-house guest report, which centralises the useful information about current guests','I only check occupied rooms from the timeline','I look at the dashboard','I filter reservations by In house status'],
+   correct:0,req:true,ph:'Access path + key information + example anticipating a guest request + operational issue management...'},
+  {id:'q13',role:'reception',part:'Part 2 – Front Desk',label:'Q13 – Loyalty (BWH ONLY)',
+   title:'How do you check a guest\'s loyalty status in Mews?',
+   opts:['I check the loyalty status on the guest profile and then in the relevant reports','I look in the admin loyalty programme settings','I check through the BWH integration in the Marketplace','I check in the accounting report'],
+   correct:0,req:true,ph:'Guest profile + loyalty info + how to spot members in the report + adapt the welcome...'},
+  {id:'qa',role:'postgolive',part:'Part 3 – Post go-live',label:'A – Report reconciliation',
+   title:'How do you compare the accounting report and the manager report in Mews?',
+   opts:['I compare both reports for the same period to identify any discrepancies','I export both reports to Excel and send them to the accounting team','I rely only on the manager report','I contact Mews Support as soon as I see a discrepancy'],
+   correct:0,req:true,ph:'2 specific control points + what to do if you spot a discrepancy...'},
+  {id:'qb1',role:'postgolive',part:'Part 3 – Post go-live',label:'B1 – Operational decision',
+   title:'What kind of operational decision can you make using the reservation report after go-live?',
+   opts:['Adjust operations, for example staffing, closing a rate, or monitoring no-shows','Trigger software updates','Send pending confirmations','Launch accounting exports'],
+   correct:0,req:true,ph:'Real example from your go-live: what signal in the report, what decision you made...'},
+  {id:'qb2',role:'postgolive',part:'Part 3 – Post go-live',label:'B2 – Shift briefing',
+   title:'How do you use the in-house guest report during a shift briefing?',
+   opts:['I use it to prepare the briefing and anticipate guest needs','I use it to print the room cleaning list','I use it to generate departure pre-bills','I compare it with the previous day\'s manager report'],
+   correct:0,req:true,ph:'Morning briefing routine + evening briefing routine...'},
+  {id:'qb3',role:'postgolive',part:'Part 3 – Post go-live',label:'B3 – Loyalty check',
+   title:'What is the correct procedure to verify a guest\'s loyalty status and confirm that benefits are applied?',
+   opts:['I check the guest profile and then the in-house guest report to confirm the benefits are correctly applied','I call BWH at each arrival to confirm the status','I send an email to the guest to confirm their member number','I check in the accounting report that loyalty benefits were billed'],
+   correct:0,req:true,ph:'Guest profile + in-house report + verification that benefits have been correctly applied...'}
+];
+
+
+
+const RETROS_FR={
+  q1:"Revoyez la Fenêtre modifiable dans Admin. Testez de changer la valeur et observez l'impact sur vos rapports.",
+  q2:"Entraînez-vous : ouvrez la gestion tarifaire ou le planning et modifiez un prix sur une seule date.",
+  q3:"Naviguez dans Admin → Services → Produits. Cliquez sur un produit et vérifiez la catégorie comptable et le taux de TVA.",
+  q4:"Créez une règle produit test dans Admin → Services → Règles produit. Vérifiez son effet sur une réservation test puis supprimez-la.",
+  q5:"Pratiquez la création d'une restriction dans Admin → Services → Restrictions. Vérifiez l'impact sur la disponibilité puis supprimez.",
+  q6:"Allez dans Paramètres → Configuration comptable → Types de paiement. Créez un type externe test et comprenez quand l'utiliser.",
+  q7:"Explorez la Marketplace depuis l'admin. Cherchez une intégration et lisez la fiche pour comprendre le processus d'activation.",
+  q8:"Allez dans Marketplace → Mes intégrations → votre channel manager → Modifier → vérifiez le mapping des tarifs.",
+  q9:"Sur une réservation test, ouvrez l'onglet Facturation. Ajoutez un produit, supprimez-le, ajoutez un paiement fictif et clôturez.",
+  q10:"Créez une réservation test pour un profil entreprise. Exercez-vous à déplacer des charges entre compte client et compte entreprise.",
+  q11:"Accédez à Rapports → Réservations et explorez les filtres : statut, source, segment, origines. Exportez et analysez le résultat.",
+  q12:"Accédez à Rapports → Clients en séjour. Identifiez les colonnes clés : ménage, commentaires, VIP. Utilisez ce rapport lors de votre prochain brief.",
+  q13:"Sur un profil client test, localisez les infos de fidélité BWH. Dans le rapport Clients en séjour, repérez la colonne ou le tag membres.",
+  qa:"Comparez le Rapport comptable et le Rapport manager sur la même période. Identifiez 2 indicateurs communs et entraînez-vous à repérer les écarts.",
+  qb1:"Relisez votre rapport des réservations de la semaine dernière. Identifiez une situation où il aurait pu guider une décision opérationnelle.",
+  qb2:"Lors de votre prochain brief, ouvrez le rapport des clients en séjour et parcourez les colonnes clés avec votre équipe.",
+  qb3:"A la prochaine arrivée d'un membre BWH, suivez la procédure : profil → statut fidélité → rapport en séjour → vérification des avantages.",
+};
+
+
+const RETROS_EN={
+  q1:"Review the Editable History setting in Admin. Test changing the value and observe the impact on your reports.",
+  q2:"Practice on your training environment: open rate management or the timeline and update a price on a single date.",
+  q3:"Navigate to Admin → Services → Products. Click on a product and check the accounting category and VAT rate.",
+  q4:"Create a test product rule in Admin → Services → Product rules. Verify its effect on a test booking then delete it.",
+  q5:"Practice creating a restriction in Admin → Services → Restrictions. Check the impact on availability then delete it.",
+  q6:"Go to Settings → Accounting configuration → Payment types. Create a test external payment type and understand when to use it.",
+  q7:"Explore the Marketplace from the Mews admin. Search for an integration and read the details to understand the activation process.",
+  q8:"Go to Marketplace → My integrations → select your channel manager → Edit → check the rate and space type mapping.",
+  q9:"On a test booking, open the Billing tab. Add a product, remove it, add a dummy payment and close the bill.",
+  q10:"Create a test booking for a company profile. Practice moving charges between the guest account and the company account.",
+  q11:"Go to Reports → Reservations and explore the filters: status, source, market segment, origin. Export and analyse the result.",
+  q12:"Go to Reports → In-house guests. Identify the key columns: housekeeping status, comments, VIP. Use this report in your next briefing.",
+  q13:"On a test guest profile, locate the BWH loyalty information. In the in-house guest report, find the member column or tag.",
+  qa:"Compare the Accounting report and Manager report for the same period. Identify 2 common indicators and practise spotting discrepancies.",
+  qb1:"Review your reservation report from last week. Identify a situation where it could have guided an operational decision.",
+  qb2:"At your next briefing, open the in-house guest report and walk through the key columns with your team.",
+  qb3:"At the next BWH member arrival, follow the procedure: guest profile → loyalty status → in-house report → verify benefits applied.",
+};
+
+
+
+
+const T_FR={start:'Commencer le quiz →',sendEmail:'📧 Envoyer à votre Onboarding Manager',download:'⬇ Télécharger en PDF',restart:'↩ Recommencer',noAnswer:'Non répondu',reqWarn:'⚠️ Obligatoire quand la réponse est correcte !',saveKey:'mews_quiz_fr',commentReq:'<span>✱ obligatoire</span>',commentOpt:'(optionnel)',nextQ:'Question suivante →',seeScore:'Voir mon score →',validate:'Valider mes choix ✓',multiHint:n=>'✓ Sélectionnez exactement '+n+' réponses',msOk:['🎉 Parfait !','✅ Exactement !','🚀 Bien joué !','💡 Correct !','🏆 Excellent !'],msKo:['❌ Pas tout à fait...','😬 Presque !','💭 Pas exactement...','🔍 Regardez la bonne réponse'],validated:'Validé — Prêt pour le go-live !',almost:'Presque — Quelques points à revoir',notyet:'À retravailler avant le go-live',correct:'correctes',passmark:'Seuil : 80%',bkTitle:'Détail des réponses',retroTitle:'🎯 Points à retravailler',reviewLink:'📖 Revoir sur help.mews.com ↗',pause:'⏸ Pause',resumeFound:'💾 Session en cours détectée',resumeBtn:'↩ Reprendre',clearBtn:'✕ Recommencer',emailBody:(n,h,d,p,cor,t)=>'Test pré-go-live Mews\n'+n+' · '+h+' · '+d+'\nScore : '+p+'% ('+cor+'/'+t+')\n\n',dlName:d=>'mews-quiz-fr-'+d+'.html'};
+const T_EN={start:'Start the quiz →',sendEmail:'📧 Send to your Onboarding Manager',download:'⬇ Download as PDF',restart:'↩ Restart',noAnswer:'No answer',reqWarn:'⚠️ Required when your answer is correct!',saveKey:'mews_quiz_en',commentReq:'<span>✱ required</span>',commentOpt:'(optional)',nextQ:'Next question →',seeScore:'See my score →',validate:'Validate my answers ✓',multiHint:n=>'✓ Select exactly '+n+' answers',msOk:['🎉 Perfect!','✅ Exactly!','🚀 Well done!','💡 Correct!','🏆 Excellent!'],msKo:['❌ Not quite...','😬 Almost!','💭 Not exactly...','🔍 Check the correct answer'],validated:'Validated — Ready for go-live!',almost:'Almost there — A few areas to review',notyet:'Needs more work before go-live',correct:'correct',passmark:'Pass mark: 80%',bkTitle:'Answer breakdown',retroTitle:'🎯 Areas to work on',reviewLink:'📖 Review on help.mews.com ↗',pause:'⏸ Pause',resumeFound:'💾 In-progress session found',resumeBtn:'↩ Resume',clearBtn:'✕ Start over',emailBody:(n,h,d,p,cor,t)=>'Mews Pre go-live Quiz\n'+n+' · '+h+' · '+d+'\nScore: '+p+'% ('+cor+'/'+t+')\n\n',dlName:d=>'mews-quiz-en-'+d+'.html'};
+let T_=T_FR,lang='fr',QS=QS_FR,RETROS=RETROS_FR;
+let role=null,pg=false,qs=[],qi=0,sc=0,stk=0,res=[],lastOk=false;
+
+function setRole(r,el){role=r;document.querySelectorAll('.rb').forEach(b=>b.classList.remove('on'));el.classList.add('on');}
+function togglePG(){const c=document.getElementById('pgCheck');c.checked=!c.checked;pg=c.checked;}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+
+function highlightEmpty(){
+  ['gName','gEmail','gHotel','gOM'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el.value.trim()){el.style.borderColor='#ef4444';el.style.background='#fff5f5';}
+    else{el.style.borderColor='';el.style.background='';}
+    el.oninput=function(){if(el.value.trim()){el.style.borderColor='';el.style.background='';}}
+  });
+}
+function startGame(){
+  const n=document.getElementById('gName').value.trim();
+  const e=document.getElementById('gEmail').value.trim();
+  const h=document.getElementById('gHotel').value.trim();
+  const o=document.getElementById('gOM').value.trim();
+  if(!n||!e||!h||!o||!role){highlightEmpty();document.getElementById('errMsg').style.display='block';return;}
+  document.getElementById('errMsg').style.display='none';
+  qs=QS.filter(q=>{if(q.role==='postgolive')return pg;if(role==='both')return q.role!=='postgolive';return q.role===role;});
+  qi=0;sc=0;stk=0;res=[];showScreen('s-quiz');renderQ();
+}
+
+function shufl(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function renderQ(){
+  const q=qs[qi],tot=qs.length;
+  document.getElementById('pbar').style.width=((qi/tot)*100)+'%';
+  document.getElementById('qctr').textContent=(qi+1)+'/'+tot;
+  document.getElementById('slive').textContent='⭐ '+sc;
+  document.getElementById('plbl').textContent=q.part;
+  document.getElementById('qtit').textContent=q.title;
+  const mh=document.getElementById('mhint');
+  mh.style.display=q.multi?'block':'none';
+  if(q.multi)mh.textContent=T_.multiHint(Array.isArray(q.correct)?q.correct.length:2);
+  document.getElementById('fb').className='fb';
+  document.getElementById('csec').className='csec';
+  document.getElementById('cta').value='';
+  document.getElementById('cta').className='gta';
+  document.getElementById('cta').placeholder=q.ph;
+  document.getElementById('fnm').textContent='';
+  document.getElementById('nxbtn').className='nxbtn';
+  document.getElementById('clbl').innerHTML=T_.commentReq;
+  lastOk=false;
+
+  const orig=[0,1,2,3];
+  const shIdx=shufl(orig);
+  const shOpts=shIdx.map(i=>q.opts[i]);
+  const cArr=Array.isArray(q.correct)?q.correct:[q.correct];
+  const shCor=cArr.map(ci=>shIdx.indexOf(ci));
+
+  const cont=document.getElementById('optsCont');
+  cont.innerHTML='';
+  cont.dataset.cor=JSON.stringify(shCor);
+  const L=['A','B','C','D'];
+
+  shOpts.forEach((o,i)=>{
+    const d=document.createElement('div');
+    d.className='opt';
+    d.innerHTML='<span class="oltr">'+L[i]+'</span><span>'+o+'</span>';
+    if(q.multi){
+      const mx=shCor.length;
+      d.onclick=function(){
+        if(d.classList.contains('locked'))return;
+        const sc2=cont.querySelectorAll('.opt.sel').length;
+        if(!d.classList.contains('sel')&&sc2>=mx){d.style.animation='shake .3s ease';setTimeout(()=>{d.style.animation='';},400);return;}
+        d.classList.toggle('sel');
+        const cnt=cont.querySelectorAll('.opt.sel').length;
+        const nb=document.getElementById('nxbtn');
+        if(cnt>=mx){nb.className='nxbtn show';nb.textContent=T_.validate;}else{nb.className='nxbtn';}
+      };
+    } else {
+      d.onclick=function(){
+        if(d.classList.contains('locked'))return;
+        cont.querySelectorAll('.opt').forEach(x=>{x.classList.remove('sel');x.classList.add('locked');});
+        d.classList.add('sel');
+        reveal(i===shCor[0],[shCor[0]],[i]);
+      };
+    }
+    cont.appendChild(d);
+  });
+}
+
+function reveal(ok,corArr,selArr){
+  const all=document.querySelectorAll('.opt');
+  all.forEach((o,i)=>{
+    o.classList.remove('sel');
+    if(corArr.includes(i))o.classList.add(selArr.includes(i)?'correct':'shcor');
+    else if(selArr.includes(i))o.classList.add('wrong');
+    o.classList.add('locked');
+  });
+  if(ok){sc++;stk++;const sb=document.getElementById('stk');if(stk>=2){sb.style.display='block';sb.textContent='🔥 x'+stk;}}
+  else{stk=0;document.getElementById('stk').style.display='none';}
+  document.getElementById('slive').textContent='⭐ '+sc;
+  lastOk=ok;
+  const fb=document.getElementById('fb');
+  const msOk=T_.msOk;
+  const msKo=T_.msKo;
+  fb.textContent=ok?msOk[Math.floor(Math.random()*msOk.length)]:msKo[Math.floor(Math.random()*msKo.length)];
+  fb.className='fb show '+(ok?'ok':'ko');
+  document.getElementById('clbl').innerHTML=ok?T_.commentReq:'💬 Commentaire <span style="color:rgba(255,255,255,.3);font-weight:400;text-transform:none">(optionnel)</span>';
+  document.getElementById('csec').className='csec show';
+  const allE=[...document.querySelectorAll('.opt')];
+  const ans=selArr.map(i=>allE[i]?allE[i].querySelector('span:last-child').textContent:'').join(' + ')||T_.noAnswer;
+  res[qi]={q:qs[qi],answer:ans,correct:ok,comment:'',fileName:''};
+  const nb=document.getElementById('nxbtn');
+  nb.className='nxbtn show';
+  nb.textContent=qi<qs.length-1?T_.nextQ:T_.seeScore;
+}
+
+function onPrev(){
+  if(qi<=0)return;
+  // Undo the current question's result if answered
+  if(res[qi]&&res[qi].correct)sc=Math.max(0,sc-1);
+  if(res[qi]&&res[qi].correct&&stk>0)stk=Math.max(0,stk-1);
+  res[qi]=null;
+  qi--;
+  // Also clear the result for the question we're going back to so it can be re-answered
+  if(res[qi])sc=res[qi].correct?Math.max(0,sc-1):sc;
+  res[qi]=null;
+  document.getElementById('slive').textContent='⭐ '+sc;
+  renderQ();
+}
+
+function onNext(){
+  const q=qs[qi];
+  if(q.multi&&!document.querySelector('.opt.correct')&&!document.querySelector('.opt.shcor')&&!document.querySelector('.opt.wrong')){
+    const cont=document.getElementById('optsCont');
+    const shCor=JSON.parse(cont.dataset.cor);
+    const all=[...cont.querySelectorAll('.opt')];
+    const sel=all.map((o,i)=>o.classList.contains('sel')?i:-1).filter(i=>i>=0);
+    all.forEach(o=>o.classList.add('locked'));
+    reveal(sel.length===shCor.length&&shCor.every(v=>sel.includes(v)),shCor,sel);
+    return;
+  }
+  const ta=document.getElementById('cta');
+  if(q.req&&lastOk&&!ta.value.trim()){ta.classList.add('ferr');ta.focus();ta.placeholder=T_.reqWarn;return;}
+  if(res[qi]){res[qi].comment=ta.value.trim();const fi=document.getElementById('fi');res[qi].fileName=fi.files[0]?fi.files[0].name:'';}
+  qi++;
+  saveProgress();
+  if(qi<qs.length)renderQ();else{clearSave();showScore();}
+}
+
+function showFile(inp){document.getElementById('fnm').textContent=inp.files[0]?'📄 '+inp.files[0].name:'';}
+
+function showScore(){
+  showScreen('s-score');
+  const tot=qs.length,cor=res.filter(r=>r&&r.correct).length,pct=Math.round(cor/tot*100);
+  const el=document.getElementById('spct');
+  el.style.color=pct>=80?'#E8FF5B':pct>=60?'#FF83DA':'#FF5303';
+  let n=0;const iv=setInterval(()=>{n=Math.min(n+2,pct);el.textContent=n+'%';if(n>=pct)clearInterval(iv);},16);
+  document.getElementById('semj').textContent=pct>=80?'🏆':pct>=60?'🎯':'💪';
+  document.getElementById('svrd').textContent=pct>=80?T_.validated:pct>=60?T_.almost:T_.notyet;
+  document.getElementById('ssub').textContent=cor+'/'+tot+' '+T_.correct+' · '+T_.passmark;
+  document.getElementById('bklist').innerHTML=res.filter(Boolean).map(r=>'<div class="bkrow"><div class="bkdot" style="background:'+(r.correct?'#D1F9D6':'#FF5303')+'"></div><span class="bklbl">'+r.q.label+'</span><span class="bkbdg '+(r.correct?'ok':'ko')+'">'+(r.correct?'✓':'✗')+'</span></div>').join('');
+  const wrong=res.filter(r=>r&&!r.correct);
+  const rb=document.getElementById('rbox');
+  if(wrong.length){rb.style.display='block';document.getElementById('rlist').innerHTML=wrong.map(r=>'<div class="ritem"><div class="rq">⚠️ '+r.q.label+'</div><div class="rtip">'+(RETROS[r.q.id]||'Consultez le centre d\'assistance Mews.')+'</div><a class="rlnk" href="https://help.mews.com" target="_blank">📖 Revoir sur help.mews.com ↗</a></div>').join('');}
+  else rb.style.display='none';
+  if(pct>=80)confetti();
+}
+
+function confetti(){
+  const c=document.getElementById('cnf'),ctx=c.getContext('2d');
+  c.width=window.innerWidth;c.height=window.innerHeight;
+  const cols=['#FF83DA','#E8FF5B','#D1F9D6','#FF5303','#FFFCF6'];
+  const p=Array.from({length:120},()=>({x:Math.random()*c.width,y:Math.random()*c.height-c.height,r:Math.random()*6+3,col:cols[Math.floor(Math.random()*cols.length)],vx:(Math.random()-.5)*3,vy:Math.random()*4+2,va:(Math.random()-.5)*.15,a:Math.random()*Math.PI*2}));
+  let f=0;
+  function draw(){ctx.clearRect(0,0,c.width,c.height);p.forEach(q=>{ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.a);ctx.fillStyle=q.col;ctx.fillRect(-q.r,-q.r/2,q.r*2,q.r);ctx.restore();q.x+=q.vx;q.y+=q.vy;q.a+=q.va;if(q.y>c.height){q.y=-10;q.x=Math.random()*c.width;}});f++;if(f<200)requestAnimationFrame(draw);else ctx.clearRect(0,0,c.width,c.height);}
+  draw();
+}
+
+
+const SAVE_KEY=T_.saveKey;
+
+function saveProgress(){
+  const state={
+    name:document.getElementById('gName').value.trim(),
+    email:document.getElementById('gEmail').value.trim(),
+    hotel:document.getElementById('gHotel').value.trim(),
+    om:document.getElementById('gOM').value.trim(),
+    role,pg,
+    qIds:qs.map(q=>q.id),
+    qi,sc,stk,
+    res:res.map(r=>r?{qId:r.q.id,answer:r.answer,correct:r.correct,comment:r.comment,fileName:r.fileName}:null),
+    savedAt:new Date().toISOString()
+  };
+  localStorage.setItem(SAVE_KEY,JSON.stringify(state));
+}
+
+function checkResume(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(!raw)return;
+    const s=JSON.parse(raw);
+    if(!s||!s.qIds||s.qi>=s.qIds.length)return;
+    const d=new Date(s.savedAt);
+    const info=s.name+' · '+s.hotel+' · '+Math.round((Date.now()-d)/60000)+' min';
+    const ri=document.getElementById('resumeInfo');if(ri)ri.textContent=(lang==='en'?'Saved progress: question ':'Progression sauvegardée : question ')+(s.qi+1)+'/'+s.qIds.length+' — '+info+(lang==='en'?' min ago':' min');
+    document.getElementById('resumeBanner').style.display='block';
+  }catch(e){}
+}
+
+function resumeGame(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SAVE_KEY));
+    document.getElementById('gName').value=s.name||'';
+    document.getElementById('gEmail').value=s.email||'';
+    document.getElementById('gHotel').value=s.hotel||'';
+    document.getElementById('gOM').value=s.om||'';
+    role=s.role;pg=s.pg;
+    document.querySelectorAll('.rb').forEach(b=>b.classList.remove('on'));
+    const roleMap={mgmt:0,reception:1,both:2};
+    const rbs=document.querySelectorAll('.rb');
+    if(role&&roleMap[role]!==undefined)rbs[roleMap[role]].classList.add('on');
+    if(pg){const cb=document.getElementById('pgCheck');cb.checked=true;}
+    qs=s.qIds.map(id=>QS.find(q=>q.id===id)).filter(Boolean);
+    qi=s.qi;sc=s.sc;stk=s.stk;
+    res=s.res.map(r=>r?{q:QS.find(q=>q.id===r.qId),answer:r.answer,correct:r.correct,comment:r.comment,fileName:r.fileName}:null);
+    showScreen('s-quiz');
+    renderQ();
+  }catch(e){clearSave();}
+}
+
+function clearSave(){
+  localStorage.removeItem(SAVE_KEY);
+  document.getElementById('resumeBanner').style.display='none';
+}
+
+function pauseGame(){
+  saveProgress();
+  showScreen('s-intro');
+  checkResume();
+}
+
+
+function getInfo(){return{name:document.getElementById('gName').value.trim()||'Client',hotel:document.getElementById('gHotel').value.trim()||'Établissement',om:document.getElementById('gOM').value.trim()||''};}
+
+function sendEmail(){
+  const{name,hotel,om}=getInfo();
+  const tot=qs.length,cor=res.filter(r=>r&&r.correct).length,pct=Math.round(cor/tot*100);
+  const date=new Date().toLocaleDateString('fr-FR');
+  let b='Test pré-go-live Mews\n'+name+' · '+hotel+' · '+date+'\nScore : '+pct+'% ('+cor+'/'+tot+')\n\n';
+  res.filter(Boolean).forEach(r=>{b+=(r.correct?'✅':'❌')+' '+r.q.label+'\n   '+r.answer+'\n';if(r.comment)b+='   → '+r.comment+'\n';if(r.fileName)b+='   📎 '+r.fileName+'\n';b+='\n';});
+  window.location.href='mailto:'+om+'?subject='+encodeURIComponent('[Mews Quiz] '+hotel+' — '+name+' — '+pct+'%')+'&body='+encodeURIComponent(b);
+}
+
+function dlSum(){
+  const{name,hotel}=getInfo();
+  const tot=qs.length,cor=res.filter(r=>r&&r.correct).length,pct=Math.round(cor/tot*100);
+  const date=new Date().toLocaleDateString('fr-FR');
+  const col=pct>=80?'#E8FF5B':pct>=60?'#FF83DA':'#FF5303';
+  let h='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Résultats Mews Quiz</title><style>body{font-family:system-ui,sans-serif;background:#000;color:#FFFCF6;max-width:700px;margin:40px auto;padding:20px}.hdr{background:#111;border:1px solid #222;border-radius:12px;padding:24px;margin-bottom:24px}.s{font-size:3.5rem;font-weight:900;color:'+col+'}.i{border:1px solid #222;border-radius:10px;padding:16px;margin-bottom:10px}.ok{color:#D1F9D6}.ko{color:#FF5303}.c{background:#111;padding:10px;border-radius:6px;font-size:.85rem;color:#aaa;margin-top:8px}.rt{background:#1a0a00;border:1px solid rgba(255,83,3,.3);border-radius:8px;padding:12px;margin-top:8px;font-size:.83rem;color:#ffb380}a{color:#FF83DA}footer{text-align:center;color:#444;font-size:.78rem;margin-top:32px}</style></head><body>';
+  h+='<div class="hdr"><h2>Résultats — Test pré-go-live Mews</h2><p style="color:#555;font-size:.85rem;margin:4px 0 12px">'+date+' · '+name+' · '+hotel+'</p><div class="s">'+pct+'%</div><p>'+cor+'/'+tot+' correctes · '+(pct>=80?'✅ Validé':pct>=60?'⚠️ À retravailler':'❌ Non validé')+'</p></div>';
+  res.filter(Boolean).forEach(r=>{
+    h+='<div class="i"><div style="font-size:.8rem;color:#555;margin-bottom:6px">'+r.q.label+'</div><div class="'+(r.correct?'ok':'ko')+'" style="font-weight:600">'+(r.correct?'✅':'❌')+' '+r.answer+'</div>';
+    if(r.comment)h+='<div class="c">'+r.comment.replace(/\n/g,'<br>')+'</div>';
+    if(!r.correct&&RETROS[r.q.id])h+='<div class="rt">🎯 '+RETROS[r.q.id]+'</div>';
+    if(r.fileName)h+='<div style="color:#FF83DA;font-size:.8rem;margin-top:6px">📎 '+r.fileName+'</div>';
+    h+='</div>';
+  });
+  h+='<footer>Test pré-go-live Mews · <a href="https://help.mews.com">help.mews.com</a></footer></body></html>';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));
+  a.download='mews-quiz-'+date.replace(/\//g,'-')+'.html';
+  a.click();
+}
+
+checkResume();
+</script>
+</body>
+</html>
